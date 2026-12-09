@@ -6,7 +6,10 @@
   * 把氛围灯/电量/香薰机状态发布到 MQTT，并用 MQTT Discovery 自动建 HA 实体
   * 接收 HA 指令：氛围灯开关（siid3 piid1，BOOL）、亮度（siid3 piid2，UINT8）
 
-安全约束：本桥接**只写 siid 3**；siid 2 / siid 4（含出香相关）永不写入。
+安全约束：本桥接**只写 siid 3**；siid 2 / siid 4（含出香相关）默认永不写入。
+Opt-in: set ENABLE_FRAGRANCE=1 to also accept the diffuser on/off command
+(siid 2 piid 2, the "香薰机开关" switch). Spray time/interval (2.3/2.4),
+siid 4 settings and quick spray stay disabled.
 
 用法（所有凭据都从环境变量读取，不要写进仓库）：
 
@@ -124,6 +127,8 @@ class Bridge:
         print(f"[mqtt] connected rc={rc}", flush=True)
         c.subscribe(TOPIC["cmd"]); c.subscribe(TOPIC["bright_cmd"])
         c.subscribe(TOPIC["rgb_set"]); c.subscribe(TOPIC["release"])
+        if os.environ.get("ENABLE_FRAGRANCE") == "1":
+            c.subscribe(TOPIC["frag_set"])   # diffuser on/off, siid 2 piid 2
         self.publish_discovery()
 
     def _on_message(self, c, u, msg):

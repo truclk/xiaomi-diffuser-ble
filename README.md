@@ -33,6 +33,17 @@ Verified on real hardware:
 | Ambient light on/off + brightness | verified round trip |
 | Home Assistant via MQTT Discovery | verified |
 
+Also verified on the contributor's own unit (reads, plus writes returning `code=0`):
+
+| Step | Result |
+| --- | --- |
+| Login with `gatt_ltmk` | ok |
+| Ambient light on/off + brightness (`demo_light.py`, `demo_light_on.py`) | ok |
+| Diffuser on/off, siid 2 piid 2 (`demo_onoff.py`) | ok, observed on the device |
+
+Not verified: spray time/interval (2.3/2.4), siid 4 settings, quick spray.
+Fragrance on/off in the bridge is opt-in: set `ENABLE_FRAGRANCE=1`.
+
 Not included / not finished:
 
 * A native Android app port (the protocol layer is reusable, the BLE plumbing is not)
@@ -53,11 +64,11 @@ flowchart LR
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install bleak cryptography paho-mqtt
+pip install bleak cryptography "paho-mqtt<2"   # bridge.py is written for paho-mqtt 1.x
 ```
 
 Get the 32-byte `gatt_ltmk` from your own Xiaomi cloud session
-(`POST /v2/blemesh/query_dev`) and store it **outside** the repository:
+(`POST /v2/blemesh/query_dev`); [tools/get_ltmk.py](tools/README.md) can do it (community-contributed). Store it **outside** the repository:
 
 ```bash
 mkdir -p ~/.config/xiaomi-diffuser
